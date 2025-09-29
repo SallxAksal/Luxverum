@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Toko LuxVerum - Demo Frontend</title>
+<style>
+  :root{
+    --bg:#fafafa; --card:#fff; --muted:#666; --accent:#b8860b;
+    --glass: rgba(255,255,255,0.6);
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;
+    background: linear-gradient(180deg,#f3f3f8 0%, #fafafa 100%);
+    color:#111;
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  }
+
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 28px; background:linear-gradient(90deg,#111 0%, #333 100%);
+    color:#fff;
+  }
+  header .brand{display:flex; align-items:center; gap:12px}
+  header .brand .logo{
+    width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg,#f4d35e,#b8860b);
+    display:flex; align-items:center; justify-content:center; color:#111; font-weight:700;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  }
+  header h1{font-size:18px; margin:0}
+  header .controls{display:flex; gap:12px; align-items:center}
+  .btn{
+    background:var(--accent); color:#fff; padding:8px 12px; border-radius:10px; text-decoration:none; cursor:pointer; border:0;
+    box-shadow: 0 6px 14px rgba(184,134,11,0.18);
+  }
+  .btn.secondary{background:transparent; color:#fff; border:1px solid rgba(255,255,255,0.12)}
+  main{padding:28px; max-width:1100px; margin:0 auto}
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:20px;
+  }
+  .card{
+    background:var(--card); border-radius:var(--radius); padding:14px; box-shadow:0 6px 18px rgba(15,15,15,0.06);
+    transition:transform .16s ease, box-shadow .16s ease;
+  }
+  .card:hover{transform:translateY(-6px); box-shadow:0 18px 30px rgba(15,15,15,0.08)}
+  .card img{width:100%; height:150px; object-fit:cover; border-radius:8px}
+  .card h3{margin:8px 0 6px; font-size:16px}
+  .price{font-weight:700}
+  .stock{color:var(--muted); font-size:13px}
+  .links{margin-top:10px; display:flex; gap:8px}
+  .links a{font-size:13px; text-decoration:none; padding:6px 8px; border-radius:8px; background:#f3f3f3; color:#111}
+
+  /* modal */
+  .modal-wrap{position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:60}
+  .modal-wrap.show{display:flex; background:linear-gradient(0deg, rgba(15,15,15,0.35), rgba(15,15,15,0.35))}
+  .modal{
+    width:95%; max-width:920px; background:var(--card); border-radius:14px; padding:20px; display:flex; gap:20px;
+    box-shadow: 0 40px 80px rgba(10,10,10,0.35);
+  }
+  .modal-left{flex:1}
+  .modal-left img{width:100%; height:420px; object-fit:cover; border-radius:10px}
+  .modal-right{width:420px}
+  .muted{color:var(--muted)}
+  .big-price{font-size:22px; font-weight:800; margin:8px 0}
+  .market-links{display:flex; gap:8px; margin-top:12px}
+  .market-links a{flex:1; padding:10px; border-radius:10px; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:700}
+  .market-shopee{background:#ff3b3b;color:#fff}
+  .meta{display:flex; gap:10px; margin-top:12px}
+  .meta .pill{background:#f3f3f6;padding:8px 10px;border-radius:8px;font-weight:600}
+
+  /* top controls */
+  .toolbar{display:flex; gap:12px; align-items:center; margin-bottom:18px; justify-content:space-between}
+  .left-filter{display:flex; gap:12px}
+  input[type="search"]{
+    padding:10px 12px; border-radius:10px; border:1px solid #e7e7ea; width:320px;
+  }
+  .small{font-size:13px; color:var(--muted)}
+
+  footer{padding:24px; text-align:center; color:var(--muted)}
+
+  /* owner prompt */
+  .owner-prompt{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background: linear-gradient(180deg,#f3f3f8 0%, #fafafa 100%); z-index:100}
+  .owner-form{background:var(--card); border-radius:var(--radius); padding:40px; box-shadow:0 6px 18px rgba(15,15,15,0.06); width:100%; max-width:400px; text-align:center}
+  .owner-form h2{margin-top:0}
+  .owner-form .btn{margin:8px}
+  .owner-form .btn.secondary {
+    background: #f3f3f6;
+    color: #111;
+    border: 1px solid #e7e7ea;
+  }
+
+  @media (max-width:880px){
+    .modal{flex-direction:column}
+    .modal-right{width:auto}
+    .modal-left img{height:260px}
+  }
+</style>
+</head>
+<body>
+
+<div id="ownerPrompt" class="owner-prompt">
+  <div class="owner-form">
+    <h2>Apakah Anda Owner?</h2>
+    <p style="margin-bottom:20px; color:var(--muted)">Untuk mengakses panel admin.</p>
+    <button class="btn" onclick="goToLogin()">Ya</button>
+    <button class="btn secondary" onclick="proceedToSite()">Hanya Pengunjung</button>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="logo">LV</div>
+    <div>
+      <h1>Toko LuxVerum</h1>
+      <div class="small">toko akrilik untuk desain figura kamu</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="syncBtn">Sync Now</button>
+    <button class="btn secondary" id="toggleAuto">Auto Sync: ON</button>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <div class="left-filter">
+      <input id="search" type="search" placeholder="Cari produk, contoh: A6..." />
+      <div class="small" id="statusText">Status: menggunakan data lokal</div>
+    </div>
+    <div>
+      <span class="small">Polling setiap <strong id="pollIntervalText">60</strong>s</span>
+    </div>
+  </div>
+
+  <section>
+    <div class="grid" id="productGrid">
+      <!-- produk akan di-render di sini -->
+    </div>
+  </section>
+</main>
+
+<!-- modal detail -->
+<div class="modal-wrap" id="modalWrap" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-left">
+      <img id="modalImage" src="" alt="Gambar produk" />
+    </div>
+    <div class="modal-right">
+      <h2 id="modalTitle">Nama Produk</h2>
+      <div class="muted" id="modalDesc">Deskripsi</div>
+
+      <div class="big-price" id="modalPrice">Rp 0</div>
+
+      <div class="meta">
+        <div class="pill" id="modalSource">Sumber: lokal</div>
+      </div>
+
+      <div class="market-links">
+        <a id="btnShopee" class="market-shopee" href="#" target="_blank" rel="noopener">Beli di Shopee</a>
+      </div>
+
+      <div style="margin-top:12px; display:flex; gap:8px">
+        <button class="btn" id="closeModal">Tutup</button>
+        <button class="btn secondary" id="refreshItem">Refresh stok</button>
+      </div>
+
+      <div style="margin-top:12px" class="small">
+        <strong>Catatan:</strong> Stok diperoleh dari sumber data (lihat Status). Untuk sinkronisasi marketplace yang sebenarnya, sediakan endpoint backend yang memanggil API resmi marketplace.
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  &copy; 2025 Toko LuxVerum — Demo frontend • Untuk integrasi marketplace, butuh backend proxy.
+</footer>
+
+<script>
+/*
+  Demo frontend toko:
+  - DATA_SOURCE_URL: ubah ke endpoint JSON publik / API internal (GET) yang mengembalikan array produk.
+  - Jika DATA_SOURCE_URL = null, gunakan fallback LOCAL_DATA (contoh).
+  - Format produk yang diharapkan:
+    {
+      "id": "a6",
+      "name": "Produk A6",
+      "description": "Deskripsi produk A6...",
+      "price": 120000,
+      "stock": 10,
+      "image": "https://domain/path/to/image.jpg",
+      "shopee_link": "https://shopee.co.id/..."
+    }
+*/
+
+const DATA_SOURCE_URL = null; // <-- ganti dengan URL endpointmu, mis: "/api/products"
+const POLL_INTERVAL_SECONDS = 60; // ubah sesuai kebutuhan
+
+const LOCAL_DATA = [
+  {
+    id: "a6",
+    name: "Notebook A6 - LuxVerum",
+    description: "Notebook ukuran A6, kertas krem 120gsm. Cocok untuk catatan harian dan sketsa kecil.",
+    price: 45000,
+    stock: 12,
+    image: "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=3f3b6c0e6c0d8ae6be7da3c9b7f2f5b7",
+    shopee_link: "https://shopee.co.id/produk-a6-demo"
+  },
+  {
+    id: "p2",
+    name: "Pulpen Gel Lux",
+    description: "Pulpen gel halus untuk menulis lancar, tersedia warna hitam dan biru.",
+    price: 15000,
+    stock: 45,
+    image: "https://images.unsplash.com/photo-1581093588401-8a13d8d2c0a0?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=c1b1a5913a0a3a4c2e2b1f0f945f7a6a",
+    shopee_link: "https://shopee.co.id/akrilik_multiguna"
+  }
+];
+
+let products = [];
+let autoSync = true;
+let pollTimer = null;
+let lastStatus = 'lokal';
+
+// helper formatting
+function formatRupiah(n){
+  if (n == null) return 'Rp 0';
+  return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+function setStatusText(t){
+  const el = document.getElementById('statusText');
+  lastStatus = t;
+  el.textContent = 'Status: ' + t;
+}
+
+// render grid
+function renderGrid(list){
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = '';
+  if (!list.length){
+    grid.innerHTML = '<div class="small">Tidak ada produk</div>';
+    return;
+  }
+  list.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <img src="${p.image || 'https://via.placeholder.com/400x300?text=No+Image'}" alt="${escapeHtml(p.name)}" />
+      <h3>${escapeHtml(p.name)}</h3>
+      <div class="price">${formatRupiah(p.price)}</div>
+      <div class="links">
+        ${p.shopee_link ? `<a href="${p.shopee_link}" target="_blank">Beli di Shopee</a>` : ''}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  // attach click
+  document.querySelectorAll('.detailLink').forEach(a=>{
+    a.addEventListener('click', e=>{
+      e.preventDefault();
+      const id = a.dataset.id;
+      const prod = products.find(x=>x.id === id);
+      if (prod) openModal(prod);
+    });
+  });
+}
+
+// modal logic
+function openModal(prod){
+  document.getElementById('modalImage').src = prod.image || 'https://via.placeholder.com/800x600?text=No+Image';
+  document.getElementById('modalTitle').textContent = prod.name;
+  document.getElementById('modalDesc').textContent = prod.description || '';
+  document.getElementById('modalPrice').textContent = formatRupiah(prod.price);
+  document.getElementById('modalSource').textContent = 'Sumber: ' + (lastStatus || 'lokal');
+
+  const bs = document.getElementById('btnShopee');
+
+  if (prod.shopee_link){
+    bs.href = prod.shopee_link; bs.style.display = 'inline-flex';
+  } else { bs.href = '#'; bs.style.display = 'none'; }
+
+  // store active id for refresh
+  document.getElementById('refreshItem').dataset.id = prod.id;
+
+  document.getElementById('modalWrap').classList.add('show');
+  document.getElementById('modalWrap').ariaHidden = 'false';
+}
+
+function closeModal(){
+  document.getElementById('modalWrap').classList.remove('show');
+  document.getElementById('modalWrap').ariaHidden = 'true';
+}
+
+// safe escape
+function escapeHtml(s){
+  if (!s) return '';
+  return s.replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; });
+}
+
+// fetch data
+async function fetchProducts(){
+  if (!DATA_SOURCE_URL){
+    // check localStorage first
+    const stored = localStorage.getItem('products');
+    if (stored){
+      products = JSON.parse(stored);
+      setStatusText('lokal (admin)');
+    } else {
+      products = LOCAL_DATA.slice();
+      setStatusText('lokal (fallback)');
+    }
+    renderGrid(filterProducts(document.getElementById('search').value));
+    return;
+  }
+
+  try {
+    setStatusText('mengambil dari server...');
+    const resp = await fetch(DATA_SOURCE_URL, { cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    if (!Array.isArray(data)) throw new Error('response bukan array');
+    products = data;
+    setStatusText('dari server');
+    renderGrid(filterProducts(document.getElementById('search').value));
+  } catch (err){
+    console.error('fetchProducts error', err);
+    // fallback to existing products if any, otherwise LOCAL_DATA
+    if (!products.length) products = LOCAL_DATA.slice();
+    setStatusText('gagal ambil server — pakai lokal');
+    renderGrid(filterProducts(document.getElementById('search').value));
+  }
+}
+
+function filterProducts(q){
+  q = (q || '').trim().toLowerCase();
+  if (!q) return products;
+  return products.filter(p => {
+    return (p.name || '').toLowerCase().includes(q) || (p.description||'').toLowerCase().includes(q) || (p.id||'').toLowerCase() === q;
+  });
+}
+
+// refresh single item (fetch from source by id) - expects backend support if DATA_SOURCE_URL provided
+async function refreshItemById(id){
+  if (!DATA_SOURCE_URL){
+    // lokal: just re-render
+    const prod = products.find(x=>x.id===id);
+    if (prod) {
+      openModal(prod);
+      renderGrid(filterProducts(document.getElementById('search').value));
+    }
+    return;
+  }
+  try {
+    setStatusText('mengambil item...');
+    const url = DATA_SOURCE_URL + '?id=' + encodeURIComponent(id);
+    const resp = await fetch(url, { cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const item = await resp.json();
+    // update local products array
+    const idx = products.findIndex(x=>x.id===id);
+    if (idx !== -1) products[idx] = item;
+    else products.push(item);
+    setStatusText('dari server');
+    openModal(item);
+    renderGrid(filterProducts(document.getElementById('search').value));
+  } catch (err){
+    console.error('refreshItemById error', err);
+    setStatusText('gagal refresh item');
+  }
+}
+
+// auto poll
+function startPoll(){
+  stopPoll();
+  pollTimer = setInterval(()=> {
+    if (!autoSync) return;
+    fetchProducts();
+  }, POLL_INTERVAL_SECONDS * 1000);
+  document.getElementById('pollIntervalText').textContent = POLL_INTERVAL_SECONDS;
+}
+function stopPoll(){
+  if (pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+}
+
+// owner prompt functions
+function goToLogin(){
+  window.location.href = 'admin.html';
+}
+
+function proceedToSite(){
+  document.getElementById('ownerPrompt').style.display = 'none';
+}
+
+(function init(){
+  // Check if user is logged in as admin
+  const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+  if (!isLoggedIn) {
+    // Show owner prompt for non-logged-in users
+    document.getElementById('ownerPrompt').style.display = 'flex';
+  }
+
+  // initial load
+  fetchProducts();
+
+  // search filter
+  document.getElementById('search').addEventListener('input', (e)=>{
+    const filtered = filterProducts(e.target.value);
+    renderGrid(filtered);
+  });
+
+  // sync button
+  document.getElementById('syncBtn').addEventListener('click', ()=> {
+    fetchProducts();
+  });
+
+  // toggle auto
+  const toggle = document.getElementById('toggleAuto');
+  toggle.addEventListener('click', ()=>{
+    autoSync = !autoSync;
+    toggle.textContent = 'Auto Sync: ' + (autoSync ? 'ON' : 'OFF');
+    toggle.classList.toggle('secondary', !autoSync);
+  });
+
+  // modal buttons
+  document.getElementById('closeModal').addEventListener('click', closeModal);
+  document.getElementById('modalWrap').addEventListener('click', (e)=> {
+    if (e.target === document.getElementById('modalWrap')) closeModal();
+  });
+
+  // refresh item inside modal
+  document.getElementById('refreshItem').addEventListener('click', (e)=>{
+    const id = e.target.dataset.id;
+    if (id) refreshItemById(id);
+  });
+
+  // start polling
+  startPoll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tambah Produk - Toko LuxVerum</title>
+<style>
+  :root{
+    --bg:#fafafa; --card:#fff; --muted:#666; --accent:#b8860b;
+    --glass: rgba(255,255,255,0.6);
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;
+    background: linear-gradient(180deg,#f3f3f8 0%, #fafafa 100%);
+    color:#111;
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  }
+
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 28px; background:linear-gradient(90deg,#111 0%, #333 100%);
+    color:#fff;
+  }
+  header .brand{display:flex; align-items:center; gap:12px}
+  header .brand .logo{
+    width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg,#f4d35e,#b8860b);
+    display:flex; align-items:center; justify-content:center; color:#111; font-weight:700;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  }
+  header h1{font-size:18px; margin:0}
+  header .controls{display:flex; gap:12px; align-items:center}
+  .btn{
+    background:var(--accent); color:#fff; padding:8px 12px; border-radius:10px; text-decoration:none; cursor:pointer; border:0;
+    box-shadow: 0 6px 14px rgba(184,134,11,0.18);
+  }
+  .btn.secondary{background:transparent; color:#fff; border:1px solid rgba(255,255,255,0.12)}
+
+  main{padding:28px; max-width:600px; margin:0 auto}
+  .form-section{
+    background:var(--card); border-radius:var(--radius); padding:20px;
+    box-shadow: 0 6px 18px rgba(15,15,15,0.06);
+  }
+  .form-group{margin-bottom:12px}
+  .form-group label{display:block; margin-bottom:4px; font-weight:600}
+  .form-group input, .form-group textarea{
+    width:100%; padding:10px; border:1px solid #e7e7ea; border-radius:8px;
+  }
+  .form-group textarea{resize:vertical; min-height:60px}
+
+  footer{padding:24px; text-align:center; color:var(--muted)}
+
+  /* notifications */
+  .notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 600;
+    z-index: 1001;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  }
+
+  .notification.show {
+    transform: translateX(0);
+  }
+
+  .notification.success {
+    background: #28a745;
+  }
+
+  .notification.error {
+    background: #dc3545;
+  }
+
+  .notification-icon {
+    display: inline-block;
+    margin-right: 8px;
+    font-size: 18px;
+  }
+
+  /* checkmark animation */
+  .checkmark {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    position: relative;
+    animation: checkmark-pop 0.6s ease-out;
+  }
+
+  .checkmark::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+    font-weight: bold;
+    color: #28a745;
+  }
+
+  @keyframes checkmark-pop {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  /* x shake animation */
+  .x-shake {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    position: relative;
+    border-radius: 50%;
+    animation: x-shake 0.6s ease-out;
+  }
+
+  .x-shake::after {
+    content: '✕';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+    font-weight: bold;
+    color: #dc3545;
+  }
+
+  @keyframes x-shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">LV</div>
+    <div>
+      <h1>Toko LuxVerum</h1>
+      <div class="small">Kelola Produk</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <a href="admin.html" class="btn">kembali</a>
+  </div>
+</header>
+
+<main>
+  <section class="form-section">
+    <h2 id="formTitle">Tambah Produk Baru</h2>
+    <form id="productForm">
+      <div class="form-group">
+        <label for="prodId">ID Produk</label>
+        <input type="text" id="prodId" required />
+      </div>
+      <div class="form-group">
+        <label for="prodName">Nama Produk</label>
+        <input type="text" id="prodName" required />
+      </div>
+      <div class="form-group">
+        <label for="prodType">Type Produk</label>
+        <input type="text" id="prodType" />
+      </div>
+      <div class="form-group">
+        <label for="prodSize">Ukuran Produk</label>
+        <input type="text" id="prodSize" />
+      </div>
+      <div class="form-group">
+        <label for="prodDesc">Deskripsi</label>
+        <textarea id="prodDesc"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="prodPrice">Harga (Rp)</label>
+        <input type="number" id="prodPrice" min="0" required />
+      </div>
+      <div class="form-group">
+        <label for="prodStock">Stok</label>
+        <input type="number" id="prodStock" min="0" required />
+      </div>
+      <div class="form-group">
+        <label for="prodImage">Upload Gambar (JPG, PNG)</label>
+        <input type="file" id="prodImage" accept=".jpg,.jpeg,.png" />
+      </div>
+      <div class="form-group">
+        <label for="prodShopee">Link Shopee</label>
+        <input type="url" id="prodShopee" />
+      </div>
+      <div class="form-group">
+        <label for="prodTiktok">Link Tiktok/Tokopedia</label>
+        <input type="url" id="prodTiktok" />
+      </div>
+      <button type="submit" class="btn" id="submitBtn">Tambah Produk</button>
+      <a href="admin.html" class="btn secondary" id="cancelBtn" style="display:none; margin-left:10px;">Batal</a>
+    </form>
+  </section>
+</main>
+
+<footer>
+  &copy; 2025 Toko LuxVerum — Tambah Produk
+</footer>
+
+<script>
+let currentImage = null;
+let editingId = null;
+
+// Get URL params
+const urlParams = new URLSearchParams(window.location.search);
+editingId = urlParams.get('id');
+
+// Load products
+let products = [];
+const stored = localStorage.getItem('products');
+if (stored) {
+  products = JSON.parse(stored);
+}
+
+// If editing, load product data
+if (editingId) {
+  const prod = products.find(p => p.id === editingId);
+  if (prod) {
+    document.getElementById('prodId').value = prod.id;
+    document.getElementById('prodName').value = prod.name;
+    document.getElementById('prodType').value = prod.type || '';
+    document.getElementById('prodSize').value = prod.size || '';
+    document.getElementById('prodDesc').value = prod.description || '';
+    document.getElementById('prodPrice').value = prod.price;
+    document.getElementById('prodStock').value = prod.stock;
+    document.getElementById('prodShopee').value = prod.shopee_link || '';
+    document.getElementById('prodTiktok').value = prod.tiktok_link || '';
+    // Note: Can't prefill file input, but set currentImage if needed
+    currentImage = prod.image;
+    document.getElementById('formTitle').textContent = 'Edit Produk';
+    document.getElementById('submitBtn').textContent = 'Update Produk';
+    document.getElementById('cancelBtn').style.display = 'inline-block';
+    document.getElementById('prodId').disabled = true;
+  } else {
+    // Product not found, redirect or show error
+    showNotification('Produk tidak ditemukan', 'error');
+    setTimeout(() => { window.location.href = 'admin.html'; }, 2000);
+  }
+}
+
+// file upload
+document.getElementById('prodImage').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => currentImage = reader.result;
+    reader.readAsDataURL(file);
+  }
+});
+
+// add or update
+document.getElementById('productForm').addEventListener('submit', e => {
+  e.preventDefault();
+
+  const id = document.getElementById('prodId').value.trim();
+  const name = document.getElementById('prodName').value.trim();
+  const price = parseInt(document.getElementById('prodPrice').value);
+  const stock = parseInt(document.getElementById('prodStock').value);
+
+  // Validation for required fields
+  if (!id || !name || isNaN(price) || price <= 0 || isNaN(stock) || stock < 0) {
+    showNotification('Gagal: Isi semua field wajib (ID, Nama, Harga, Stok)', 'error');
+    return;
+  }
+
+  const prod = {
+    id: id,
+    name: name,
+    type: document.getElementById('prodType').value.trim(),
+    size: document.getElementById('prodSize').value.trim(),
+    description: document.getElementById('prodDesc').value.trim(),
+    price: price,
+    stock: stock,
+    image: currentImage,
+    shopee_link: document.getElementById('prodShopee').value.trim(),
+    tiktok_link: document.getElementById('prodTiktok').value.trim()
+  };
+
+  let successMessage;
+  if (editingId) {
+    // update
+    const idx = products.findIndex(x => x.id === editingId);
+    if (idx !== -1) {
+      products[idx] = prod;
+      successMessage = 'Produk berhasil diperbarui';
+    } else {
+      showNotification('Produk tidak ditemukan untuk diupdate', 'error');
+      return;
+    }
+  } else {
+    // add
+    if (products.find(x => x.id === id)) {
+      showNotification('ID produk sudah ada!', 'error');
+      return;
+    }
+    products.push(prod);
+    successMessage = 'Produk berhasil ditambahkan';
+  }
+
+  localStorage.setItem('products', JSON.stringify(products));
+
+  document.getElementById('productForm').reset();
+  currentImage = null;
+
+  showNotification(successMessage, 'success');
+  setTimeout(() => { window.location.href = 'admin.html'; }, 1500);
+});
+
+// cancel edit
+document.getElementById('cancelBtn').addEventListener('click', () => {
+  window.location.href = 'admin.html';
+});
+
+function showNotification(message, type) {
+  // Remove existing notifications
+  const existing = document.querySelector('.notification');
+  if (existing) {
+    existing.remove();
+  }
+
+  const notification = document.createElement('div');
+  notification.className = `notification ${type}`;
+  notification.innerHTML = `
+    <span class="notification-icon">
+      ${type === 'success' ? '<div class="checkmark"></div>' : '<div class="x-shake"></div>'}
+    </span>
+    ${message}
+  `;
+  document.body.appendChild(notification);
+
+  // Show with slide in
+  requestAnimationFrame(() => {
+    notification.classList.add('show');
+  });
+
+  // Auto hide after 3 seconds
+  setTimeout(() => {
+    notification.classList.remove('show');
+    setTimeout(() => {
+      if (notification.parentNode) {
+        notification.remove();
+      }
+    }, 300);
+  }, 3000);
+}
+
+// safe escape
+function escapeHtml(s) {
+  if (!s) return '';
+  return s.replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'<','>':'>','"':'"',"'":'&#39;'}[m]; });
+}
+</script>
+</body>
+</html>
